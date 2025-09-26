@@ -4,6 +4,15 @@ from search4letters import search4letters
 
 app = Flask(__name__)
 
+def is_valid_input(phrase: str, letters: str) -> tuple[bool, str | None]:
+    if not isinstance(phrase, str) or not phrase.strip():
+        return False, "Search phrase cannot be empty."
+    if not isinstance(letters, str) or not letters.strip():
+        return False, "Letters to search for cannot be empty."
+    if not letters.isalpha():
+        return False, "The letters field must contain only letters (a-z)."
+    return True, None
+
 def log_request(req: 'flask_request', res: str) -> None:
     with open('vsearch.log', 'a') as log:
         print(req.form, req.remote_addr, req.user_agent, res, file=log, sep='|')
@@ -12,6 +21,17 @@ def log_request(req: 'flask_request', res: str) -> None:
 def do_search() -> 'html':
     phrase = request.form['phrase']
     letters = request.form['letters']
+    
+    is_valid, error_msg = is_valid_input(phrase, letters)
+    
+    if not is_valid:
+        log_request(request, f"ERROR: {error_msg}") 
+        return render_template('entry.html', 
+                               the_title='Welcome to search4letters on the web!',
+                               the_error=error_msg,
+                               the_phrase=phrase,
+                               the_letters=letters)
+
     title = 'Here are your results:'
     results = str(search4letters(phrase, letters))
     log_request(request, results)
