@@ -4,11 +4,24 @@
 
 <h2> {{ the_title }}</h2>
 
+{% if the_error %}
+    <div style="color: red; border: 1px solid red; padding: 10px; margin-bottom: 15px; background-color: #ffeaea; border-radius: 5px;">
+        <strong>Validation Error:</strong> {{ the_error }}
+    </div>
+{% endif %}
+{# NEW CODE END #}
+
 <form method='POST' action='/search4letters'>
 <table>
 <p>Use this form to submit a search request:</p>
-<tr><td>Phrase:</td><td><input name='phrase' type='TEXT' width='60'></td></tr>
-<tr><td>Letters:</td><td><input name='letters' type='TEXT' value='aeiou'></td></tr>
+<tr>
+    <td>Phrase:</td>
+    <td><input name='phrase' type='TEXT' width='60' value="{{ the_phrase or '' }}"></td>
+</tr>
+<tr>
+    <td>Letters:</td>
+    <td><input name='letters' type='TEXT' value="{{ the_letters or 'aeiou' }}"></td>
+</tr>
 </table>
 <p>When you're ready, click this button:</p>
 <p><input value='Do it!' type='SUBMIT'></p>
